@@ -75,6 +75,8 @@ body.withmp{padding-bottom:64px}body.mpbig{padding-bottom:230px}
 .ovc{margin:auto;background:var(--bg1);color:var(--tx);border-radius:22px;padding:28px 22px;max-width:420px;text-align:center}
 .ovt{font-size:21px!important;line-height:1.5;color:var(--tx)!important;margin:0 0 22px!important}
 .mb{margin-top:8px}
+.go{display:inline-flex;align-items:center;gap:10px;font-size:18px;padding:14px 26px}.arr{display:inline-block;animation:nudge 1s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(7px)}}
 </style>
 </head>
 <body>
@@ -85,7 +87,6 @@ body.withmp{padding-bottom:64px}body.mpbig{padding-bottom:230px}
 <symbol id="globe" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fecdd3" stroke="#e11d48" stroke-width="3"/><ellipse cx="50" cy="50" rx="17" ry="40" fill="none" stroke="#e11d48" stroke-width="2"/><path d="M10 50H90M17 30H83M17 70H83" stroke="#e11d48" stroke-width="2"/><path d="M22 62Q50 18 80 40" stroke="#b45309" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="22" cy="62" r="5" fill="#b45309"/><circle cx="80" cy="40" r="5" fill="#b45309"/></symbol>
 <symbol id="chart" viewBox="0 0 100 100"><rect x="10" y="60" width="18" height="30" rx="3" fill="#f9a8b8"/><rect x="36" y="44" width="18" height="46" rx="3" fill="#fb7185"/><rect x="62" y="26" width="18" height="64" rx="3" fill="#e11d48"/><path d="M10 40L40 24L58 30L88 8M76 8H88V20" stroke="#b45309" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
-<div id="mp"><button id="mpb" onclick="mpt()">🎵 Música ▾</button><div id="mpw"></div></div>
 <div id="bg"><div class="bgl" id="b1"></div><div class="bgl" id="b2"></div></div><div id="pet"></div>
 <div class="card" id="app"></div>
 <script>
@@ -111,9 +112,9 @@ pasos.push({t:"photo",k:"i4",c:"#f3dcdc"});
 pasos.push({t:"ask",k:"i2",e:"💭",h:"¿Sabías que eras todo eso?",p:"Piénsalo un segundo.",o:["Sí","Un poquito","No tenía idea"]});
 pasos.push({t:"ask",k:"i1",e:"✨",h:"Mereces ser feliz",p:"Cumplir tus sueños y recibir todo el cariño que también tienes para dar. ¿Te lo vas a creer de una vez?",o:["Sí","Lo voy a intentar"]});
 pasos.push({t:"gifts",k:"i10"});
-pasos.push({t:"photo",k:"i6",c:"#4a2a28"});
 pasos.push({t:"ask",k:"i7",e:"🎂",h:"Una pregunta más",p:"¿Me dejas decirte algo importante?",o:["Dime"]});
 pasos.push({t:"photo",k:"i5",c:"#fdf0ee"});
+pasos.push({t:"ask",k:"i10",e:"🌹",h:"Y a mis ojos eres una mujer que vale cada esfuerzo",p:"Alguien por quien realmente merece la pena dar lo mejor de uno mismo.",o:["Siguiente"]});
 pasos.push({t:"final",k:"i8"});
 var i = 0, sel = {d:null,h:null}, mes = new Date(); mes.setDate(1);
 var app = document.getElementById("app");
@@ -126,7 +127,6 @@ function next(){i++; draw()}
 
 function draw(){
   clear(); var s = pasos[i], n = CUALIDADES.length;
-  if(s.t!=="music"){var m=document.getElementById("mp"); m.classList.add("min"); mpl(); if(m.classList.contains("on")){document.body.classList.remove("mpbig");document.body.classList.add("withmp")}}
   if(s.t==="photo"){scene(s.k,true,s.c);app.className="bare";app.appendChild(btn("Siguiente",next));return}
   scene(s.k);
   if(s.t==="intro"){
@@ -165,18 +165,13 @@ function show(x){
   c.appendChild(btn("Cerrar",function(){document.body.removeChild(o); if(x===GI)GI++; gifts()}));
   o.appendChild(c); document.body.appendChild(o);
 }
-function mpl(){var m=document.getElementById("mp");document.getElementById("mpb").textContent=m.classList.contains("min")?"🎵 Música ▴":"🎵 Música ▾"}
-function mpt(){document.getElementById("mp").classList.toggle("min");mpl()}
-var mpf=null;
 function music(){
   var p2=el("p","","Escúchalas mientras tengo esto que decirte."); p2.style.cssText="color:var(--tx);font-weight:bold;margin-bottom:10px";
-  app.append(el("div","emoji","🎵"),el("h1","","Para ti, en canciones"),el("p","p1","Hay sentimientos que por más que intente explicar nunca encontrarán las palabras suficientes. Por eso hoy quiero dedicarte estas canciones. Escúchalas y recuerda que cada nota lleva un poquito de lo mucho que significas para mí."),p2,el("p","","Pulsa ▶ en el reproductor de abajo."));
-  var m=document.getElementById("mp");
-  if(!mpf){mpf=el("iframe","sp");mpf.src="https://open.spotify.com/embed/playlist/7yQGEtk50rGaOglpxG0kev?utm_source=generator";mpf.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";document.getElementById("mpw").appendChild(mpf)}
-  m.classList.add("on"); m.classList.remove("min"); mpl();
-  document.body.classList.remove("withmp"); document.body.classList.add("mpbig");
-  var a=el("a","btn","Abrir en Spotify"); a.href="https://open.spotify.com/playlist/7yQGEtk50rGaOglpxG0kev"; a.target="_blank"; a.rel="noopener"; a.style.cssText="background:transparent;color:var(--acc);border:1.5px solid var(--acc)";
-  var w=el("div","btns"); w.append(btn("Continuar",next),a); app.appendChild(w);
+  app.append(el("div","emoji","🎵"),el("h1","","Para ti, en canciones"),el("p","p1","Hay sentimientos que por más que intente explicar nunca encontrarán las palabras suficientes. Por eso hoy quiero dedicarte estas canciones. Escúchalas y recuerda que cada nota lleva un poquito de lo mucho que significas para mí."),p2,el("p","","Toca el botón, escucha las canciones y luego vuelve aquí para continuar."));
+  var a=el("a","btn go"); a.href="https://open.spotify.com/playlist/7yQGEtk50rGaOglpxG0kev"; a.target="_blank"; a.rel="noopener";
+  a.append(document.createTextNode("Abrir en Spotify "),el("span","arr","➜"));
+  var w=el("div","btns"); w.appendChild(a); app.appendChild(w);
+  var c=btn("Continuar",next,"sec"); c.style.marginTop="14px"; app.appendChild(c);
 }
 function cierre(){
   var f=el("div","fin");
@@ -229,7 +224,7 @@ function fin(){
   clear(); scene("i7");
   var f=sel.d.toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"})+" a las "+sel.h;
   app.append(el("div","emoji","💗"), el("h1","","¡Qué felicidad!"), el("p","","Nos vemos el "+f+". Será un gran día."));
-  var msg="Hola "+TU_NOMBRE+", soy Andrea. Acepto la oportunidad 💗 Nos vemos el "+f+".";
+  var msg="Hola "+TU_NOMBRE+", soy Andrea.\nTe entrego esta última oportunidad, nos vemos el "+f+".";
   if(WHATSAPP){
     var a=el("a","btn","Avisarle a "+TU_NOMBRE+" por WhatsApp");
     a.href="https://wa.me/"+WHATSAPP.replace(/\D/g,"")+"?text="+encodeURIComponent(msg);
