@@ -54,6 +54,27 @@ body{background-attachment:fixed}.card{position:relative;z-index:2;backdrop-filt
 .card{backdrop-filter:blur(3px)}
 #app.bare{position:relative;z-index:2;background:none;border:0;box-shadow:none;backdrop-filter:none;padding:0;width:auto;max-width:none;margin:auto auto 22px;align-self:flex-end}
 .bare button{box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.p1{margin-bottom:12px!important}
+.gl{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.gift{border:1.5px dashed var(--line);border-radius:14px;padding:12px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:left;font-size:16px;color:var(--tx)}
+.gift.open{border-style:solid;background:var(--bg1);animation:in .5s ease}
+.gift .lock{color:var(--mut);opacity:.7}.gi{font-size:26px}.gt{line-height:1.4}
+.songs{margin-bottom:14px;color:var(--tx);font-size:17px;line-height:1.8}
+.sp{width:100%;height:152px;border:0;border-radius:12px;display:block}
+#mp{position:fixed;left:0;right:0;bottom:0;z-index:5;display:none;max-width:460px;margin:0 auto;padding:0 8px 8px}
+#mp.on{display:block}
+#mpb{display:block;margin:0 auto 6px;padding:6px 16px;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#mpw{height:152px;overflow:hidden;border-radius:12px;transition:height .25s}
+#mp.min #mpw{height:0}
+body.withmp{padding-bottom:64px}body.mpbig{padding-bottom:230px}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.gt2{border-radius:18px;height:max(120px,23vh);padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;background:var(--bg1);color:var(--tx);border:1.5px solid var(--line)}
+.gt2 .big{font-size:44px}.gt2.nx{background:var(--acc);color:#fff;border-color:var(--acc);animation:pul 1.6s ease-in-out infinite}.gt2.lk{opacity:.45}
+@keyframes pul{50%{transform:scale(1.04)}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;padding:20px;animation:in .3s ease}
+.ovc{margin:auto;background:var(--bg1);color:var(--tx);border-radius:22px;padding:28px 22px;max-width:420px;text-align:center}
+.ovt{font-size:21px!important;line-height:1.5;color:var(--tx)!important;margin:0 0 22px!important}
+.mb{margin-top:8px}
 </style>
 </head>
 <body>
@@ -64,13 +85,14 @@ body{background-attachment:fixed}.card{position:relative;z-index:2;backdrop-filt
 <symbol id="globe" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fecdd3" stroke="#e11d48" stroke-width="3"/><ellipse cx="50" cy="50" rx="17" ry="40" fill="none" stroke="#e11d48" stroke-width="2"/><path d="M10 50H90M17 30H83M17 70H83" stroke="#e11d48" stroke-width="2"/><path d="M22 62Q50 18 80 40" stroke="#b45309" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="22" cy="62" r="5" fill="#b45309"/><circle cx="80" cy="40" r="5" fill="#b45309"/></symbol>
 <symbol id="chart" viewBox="0 0 100 100"><rect x="10" y="60" width="18" height="30" rx="3" fill="#f9a8b8"/><rect x="36" y="44" width="18" height="46" rx="3" fill="#fb7185"/><rect x="62" y="26" width="18" height="64" rx="3" fill="#e11d48"/><path d="M10 40L40 24L58 30L88 8M76 8H88V20" stroke="#b45309" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
+<div id="mp"><button id="mpb" onclick="mpt()">🎵 Música ▾</button><div id="mpw"></div></div>
 <div id="bg"><div class="bgl" id="b1"></div><div class="bgl" id="b2"></div></div><div id="pet"></div>
 <div class="card" id="app"></div>
 <script>
 // ====== PERSONALIZA AQUÍ ======
 var NOMBRE = "Pekkas";
 var TU_NOMBRE = "Alexis";
-var WHATSAPP = "";   // tu número con código de país, solo dígitos. Ej: 5939XXXXXXXX
+var WHATSAPP = "593987426888";   // tu número con código de país, solo dígitos. Ej: 5939XXXXXXXX
 var CUALIDADES = [
   ["Tu sonrisa", "Tiene el poder de hacer que hasta un día complicado se vuelva mucho mejor."],
   ["Tu manera de hablar", "Escuchar tu voz o recibir un mensaje tuyo era suficiente para alegrarme el día."],
@@ -82,12 +104,13 @@ var CUALIDADES = [
 ];
 // ===============================
 
-var pasos = [{t:"intro",k:"i10"}];
+var pasos = [{t:"intro",k:"i10"},{t:"music",k:"i0"}];
 var QK=["i7","i8","i10","i0","i3","i9","i1"];
 CUALIDADES.forEach(function(q,x){pasos.push({t:"q",a:q[0],b:q[1],k:QK[x]})});
 pasos.push({t:"photo",k:"i4",c:"#f3dcdc"});
 pasos.push({t:"ask",k:"i2",e:"💭",h:"¿Sabías que eras todo eso?",p:"Piénsalo un segundo.",o:["Sí","Un poquito","No tenía idea"]});
 pasos.push({t:"ask",k:"i1",e:"✨",h:"Mereces ser feliz",p:"Cumplir tus sueños y recibir todo el cariño que también tienes para dar. ¿Te lo vas a creer de una vez?",o:["Sí","Lo voy a intentar"]});
+pasos.push({t:"gifts",k:"i10"});
 pasos.push({t:"photo",k:"i6",c:"#4a2a28"});
 pasos.push({t:"ask",k:"i7",e:"🎂",h:"Una pregunta más",p:"¿Me dejas decirte algo importante?",o:["Dime"]});
 pasos.push({t:"photo",k:"i5",c:"#fdf0ee"});
@@ -98,15 +121,16 @@ var app = document.getElementById("app");
 function el(tag, cls, txt){var n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n}
 function btn(txt, fn, cls){var b=el("button",cls||"",txt); b.onclick=fn; return b}
 function clear(){while(app.firstChild)app.removeChild(app.firstChild); app.style.animation="none"; void app.offsetWidth; app.style.animation=""; app.className="card"; window.scrollTo(0,0)}
-function dots(){var d=el("div","dots"); for(var k=0;k<CUALIDADES.length;k++) d.appendChild(el("i",(i-1)>=k?"on":"")); return d}
+function dots(){var d=el("div","dots"); for(var k=0;k<CUALIDADES.length;k++) d.appendChild(el("i",(i-2)>=k?"on":"")); return d}
 function next(){i++; draw()}
 
 function draw(){
   clear(); var s = pasos[i], n = CUALIDADES.length;
+  if(s.t!=="music"){var m=document.getElementById("mp"); m.classList.add("min"); mpl(); if(m.classList.contains("on")){document.body.classList.remove("mpbig");document.body.classList.add("withmp")}}
   if(s.t==="photo"){scene(s.k,true,s.c);app.className="bare";app.appendChild(btn("Siguiente",next));return}
   scene(s.k);
   if(s.t==="intro"){
-    app.append(el("div","emoji","🎉"), el("h1","","Feliz cumpleaños, "+NOMBRE), el("p","","Escribí esto para tu cumpleaños número 20. No importa cuándo lo abras: estas palabras te estaban esperando."));
+    app.append(el("div","emoji","🎉"), el("h1","","Feliz cumpleaños, "+NOMBRE), el("p","","Escribí esto para tu cumpleaños número 20. No importa cuándo lo abras, estas palabras te las dedico con todo mi corazón."));
     app.appendChild(btn("Comenzar", next));
   } else if(s.t==="q"){
     app.append(dots(), el("h1","",s.a), el("p","",s.b));
@@ -114,12 +138,46 @@ function draw(){
   } else if(s.t==="ask"){
     app.append(el("div","emoji",s.e), el("h1","",s.h), el("p","",s.p));
     var w=el("div","btns"); s.o.forEach(function(o){w.appendChild(btn(o,next))}); app.appendChild(w);
+  } else if(s.t==="gifts"){ gifts();
+  } else if(s.t==="music"){ music();
   } else if(s.t==="final"){
-    app.append(el("div","emoji","🌹"), el("h1","","¿Me permites un día libre para tener una cita?"), el("p","","Quiero conocerte nuevamente desde el momento 1. Sin presión: sea cual sea tu respuesta, la voy a respetar."));
+    app.append(el("div","emoji","🌹"), el("h1","","¿Me permites un día libre para tener una cita?"), el("p","p1","Quiero conocerte nuevamente desde el momento 1, ganarme nuevamente tu confianza y compartir contigo muchas cosas que nos quedan por vivir."), el("p","","No es mi intención presionarte, sea cual sea tu respuesta, la voy a respetar."));
     var w2=el("div","btns"); w2.appendChild(btn("Sí 💗", cal)); w2.appendChild(btn("Por ahora no", no, "sec")); app.appendChild(w2);
   }
 }
 
+var REG=["Eres una mujer que va a triunfar en todo lo que se proponga.","Tu personalidad es lo mejor de ti: tiene la capacidad de descongelar a cualquier persona.","Cumplirás tus sueños y ayudarás a tu familia como siempre lo has deseado.","No importa la situación, tú puedes afrontarla y superarla, porque eres la mujer más valiente y guerrera que he conocido."];
+var GI=0;
+function gifts(){
+  while(app.firstChild)app.removeChild(app.firstChild);
+  app.append(el("div","emoji","🎁"),el("h1","","Tengo 4 regalos para ti"),el("p","","Ábrelos uno por uno."));
+  var g=el("div","gg");
+  REG.forEach(function(m,x){
+    var t=el("button","gt2"+(x<GI?" open":x===GI?" nx":" lk"));
+    t.append(el("span","big",x<GI?"💌":x===GI?"🎁":"🔒"),el("span","",x<GI?"Regalo "+(x+1)+" · leer":"Regalo "+(x+1)));
+    t.disabled=x>GI; t.onclick=function(){show(x)}; g.appendChild(t)});
+  app.appendChild(g);
+  if(GI>=REG.length) app.appendChild(btn("Siguiente",next));
+}
+function show(x){
+  var o=el("div","ov"),c=el("div","ovc");
+  c.append(el("div","emoji","💌"),el("p","ovt",REG[x]));
+  c.appendChild(btn("Cerrar",function(){document.body.removeChild(o); if(x===GI)GI++; gifts()}));
+  o.appendChild(c); document.body.appendChild(o);
+}
+function mpl(){var m=document.getElementById("mp");document.getElementById("mpb").textContent=m.classList.contains("min")?"🎵 Música ▴":"🎵 Música ▾"}
+function mpt(){document.getElementById("mp").classList.toggle("min");mpl()}
+var mpf=null;
+function music(){
+  var p2=el("p","","Escúchalas mientras tengo esto que decirte."); p2.style.cssText="color:var(--tx);font-weight:bold;margin-bottom:10px";
+  app.append(el("div","emoji","🎵"),el("h1","","Para ti, en canciones"),el("p","p1","Hay sentimientos que por más que intente explicar nunca encontrarán las palabras suficientes. Por eso hoy quiero dedicarte estas canciones. Escúchalas y recuerda que cada nota lleva un poquito de lo mucho que significas para mí."),p2,el("p","","Pulsa ▶ en el reproductor de abajo."));
+  var m=document.getElementById("mp");
+  if(!mpf){mpf=el("iframe","sp");mpf.src="https://open.spotify.com/embed/playlist/7yQGEtk50rGaOglpxG0kev?utm_source=generator";mpf.allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";document.getElementById("mpw").appendChild(mpf)}
+  m.classList.add("on"); m.classList.remove("min"); mpl();
+  document.body.classList.remove("withmp"); document.body.classList.add("mpbig");
+  var a=el("a","btn","Abrir en Spotify"); a.href="https://open.spotify.com/playlist/7yQGEtk50rGaOglpxG0kev"; a.target="_blank"; a.rel="noopener"; a.style.cssText="background:transparent;color:var(--acc);border:1.5px solid var(--acc)";
+  var w=el("div","btns"); w.append(btn("Continuar",next),a); app.appendChild(w);
+}
 function cierre(){
   var f=el("div","fin");
   f.appendChild(el("h2","","Eres una gran mujer. No cambies, sin importar lo que suceda, porque eres y vas a ser una gran mujer y persona."));
@@ -131,7 +189,6 @@ function cierre(){
 function no(){
   clear(); scene("i0");
   app.append(el("div","emoji","🤍"), el("h1","","Gracias por ser sincera"), el("p","","Valoro mucho tu honestidad y respeto tu decisión. Mereces el mejor cumpleaños. 🎂"));
-  if(WHATSAPP){var a=el("a","btn","Escribirle a "+TU_NOMBRE);a.href="https://wa.me/"+WHATSAPP.replace(/\D/g,"")+"?text="+encodeURIComponent("Hola "+TU_NOMBRE+", vi tu página. Gracias por tus palabras.");a.target="_blank";a.rel="noopener";app.appendChild(a)}
   cierre();
 }
 
